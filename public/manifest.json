@@ -1,0 +1,19 @@
+{
+  "name": "台日韓即時天氣",
+  "short_name": "即時天氣",
+  "description": "台灣、日本、韓國即時天氣、7/14/21天預報與雷達雨區圖",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2545",
+  "theme_color": "#0f4c75",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
