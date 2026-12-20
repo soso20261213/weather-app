@@ -35,10 +35,44 @@ function loadFavs() {
   }
 }
 
+function getInitialParams() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const c = (p.get('country') || '').toUpperCase();
+    const validC = c === 'JP' || c === 'KR' || c === 'TW' ? c : 'TW';
+    const v = p.get('view') === 'radar' ? 'radar' : 'weather';
+    const locId = p.get('loc') || '';
+    const preset = (PRESET_LOCATIONS[validC] || []).find((x) => x.id === locId);
+    if (preset) return { country: validC, location: preset, view: v };
+    const lat = parseFloat(p.get('lat'));
+    const lon = parseFloat(p.get('lon'));
+    const name = p.get('name');
+    if (!isNaN(lat) && !isNaN(lon) && name) {
+      return {
+        country: validC,
+        location: {
+          id: locId || `${validC.toLowerCase()}-${lat.toFixed(2)}-${lon.toFixed(2)}`,
+          country: validC,
+          name,
+          fullName: p.get('fullName') || name,
+          lat,
+          lon,
+          tz: p.get('tz') || (validC === 'JP' ? 'Asia/Tokyo' : validC === 'KR' ? 'Asia/Seoul' : 'Asia/Taipei'),
+        },
+        view: v,
+      };
+    }
+    return { country: validC, location: PRESET_LOCATIONS[validC]?.[0] || DEFAULT_LOCATION, view: v };
+  } catch {
+    return { country: 'TW', location: DEFAULT_LOCATION, view: 'weather' };
+  }
+}
+
 export default function App() {
-  const [country, setCountry] = useState('TW');
-  const [location, setLocation] = useState(DEFAULT_LOCATION);
-  const [view, setView] = useState('weather'); // 'weather' | 'radar'
+  const init = useMemo(() => getInitialParams(), []);
+  const [country, setCountry] = useState(init.country);
+  const [location, setLocation] = useState(init.location);
+  const [view, setView] = useState(init.view); // 'weather' | 'radar'
   const [forecastDays, setForecastDays] = useState(7); // 7 | 14 | 21
   const [favs, setFavs] = useState(loadFavs);
 
