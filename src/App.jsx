@@ -4,7 +4,6 @@ import {
   Star,
   Droplets,
   Wind,
-  Sun,
   CloudRain,
   MapPin,
   Radar,
@@ -18,7 +17,6 @@ import {
   formatLocalTime,
   formatWeekday,
   searchLocations,
-  uvLevel,
   wmoInfo,
 } from './utils/weather';
 import RadarMap from './components/RadarMap';
@@ -167,7 +165,6 @@ export default function App() {
   const curMeta = weather
     ? wmoInfo(weather.current.code, weather.current.isDay)
     : { label: '—', emoji: '⛅', theme: 'rainy' };
-  const uvMeta = uvLevel(weather?.current?.uv);
 
   const visibleDaily = useMemo(() => {
     if (!weather?.daily) return [];
@@ -388,17 +385,6 @@ export default function App() {
                           <CloudRain size={14} /> 降雨機率
                         </div>
                         <div className="metric-val">{weather.current.precipProb}%</div>
-                      </div>
-                      <div className="metric-box">
-                        <div className="metric-label">
-                          <Sun size={14} /> 紫外線
-                        </div>
-                        <div className="metric-val" style={{ color: uvMeta.color }}>
-                          {weather.current.uv}{' '}
-                          <span style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-                            {uvMeta.label}
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </>
