@@ -1,4 +1,4 @@
-const CACHE = 'tw-jp-kr-weather-v1';
+const CACHE = 'tw-jp-kr-weather-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
