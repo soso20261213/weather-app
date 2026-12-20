@@ -12,6 +12,7 @@ export default function RadarMap({ location, countryId }) {
   const mapRef = useRef(null);
   const markerRef = useRef(null);
   const overlayRef = useRef(null);
+  const layersRef = useRef([]);
   const timerRef = useRef(null);
 
   // 'cwa-radar' | 'cwa-rain' | 'live'
@@ -23,7 +24,7 @@ export default function RadarMap({ location, countryId }) {
   const [frames, setFrames] = useState([]);
   const [host, setHost] = useState('https://tilecache.rainviewer.com');
   const [frameIdx, setFrameIdx] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errMsg, setErrMsg] = useState('');
 
@@ -127,25 +128,38 @@ export default function RadarMap({ location, countryId }) {
     };
   }, []);
 
-  // 更新地圖上的 RainViewer 圖層
+  // 預載所有 RainViewer 圖層（切換時只改 opacity，完全不閃爍）
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !frames.length || tab !== 'live') return;
-    const frame = frames[frameIdx];
-    if (!frame) return;
-
+    layersRef.current.forEach((l) => { try { l.remove(); } catch {} });
+    layersRef.current = [];
     const colorScheme = liveMode === 'radar' ? 2 : 4;
     const smooth = liveMode === 'rain' ? 1 : 0;
-    const tileUrl = `${host}${frame.path}/256/{z}/{x}/{y}/${colorScheme}/${smooth}_1.png`;
+    const targetOp = liveMode === 'radar' ? 0.68 : 0.78;
+    layersRef.current = frames.map((frame, i) => {
+      const tileUrl = `${host}${frame.path}/256/{z}/{x}/{y}/${colorScheme}/${smooth}_1.png`;
+      return L.tileLayer(tileUrl, {
+        opacity: i === frameIdx ? targetOp : 0,
+        zIndex: 10,
+        maxZoom: 12,
+        attribution: 'RainViewer',
+      }).addTo(map);
+    });
+    return () => {
+      layersRef.current.forEach((l) => { try { l.remove(); } catch {} });
+      layersRef.current = [];
+    };
+  }, [frames, liveMode, host, tab]);
 
-    if (overlayRef.current) overlayRef.current.remove();
-    overlayRef.current = L.tileLayer(tileUrl, {
-      opacity: liveMode === 'radar' ? 0.68 : 0.78,
-      zIndex: 10,
-      maxZoom: 12,
-      attribution: 'RainViewer',
-    }).addTo(map);
-  }, [frames, frameIdx, liveMode, host, tab]);
+  // 切換時間軸影格時只平滑調整透明度（零閃爍）
+  useEffect(() => {
+    if (!layersRef.current.length || tab !== 'live') return;
+    const targetOp = liveMode === 'radar' ? 0.68 : 0.78;
+    layersRef.current.forEach((l, i) => {
+      l.setOpacity(i === frameIdx ? targetOp : 0);
+    });
+  }, [frameIdx, liveMode, tab]);
 
   // 動態播放控制
   useEffect(() => {
